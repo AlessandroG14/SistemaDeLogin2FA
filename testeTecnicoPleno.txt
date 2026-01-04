@@ -1,0 +1,230 @@
+===============================================
+           SISTEMA DE 2FA - REQUISITOS
+===============================================
+
+• Sistema de 2FA: Verificação de 2 fatores
+• Envio de email com token de acesso
+• Validação de token
+• Paginação da lista de cursos
+• Integração com Swagger na documentação
+• Na listagem de cursos, precisa ter um cache com expiração de 15 segundos
+• O cache deve ser único para cada aluno
+• A fim de validação e benchmark, deve ser capaz de receber uma listagem de pelo menos
+  1000 alunos simultâneos e ter um tempo médio de resposta menor que 1 segundo
+
+-----------------------------------------------
+              DESCRIÇÃO DO PROJETO
+-----------------------------------------------
+
+Este projeto terá um login que vai conectar com algum banco de dados,
+externo ou em memória, onde será consultado se email e senha estão corretos.
+Um token será mandado por email e passado para o usuário, na rota do Swagger
+onde será feito o segundo passo da autenticação, que é fornecer o token que chegou por email.
+
+
+===============================================
+              CHECKLIST DE PROGRESSO
+===============================================
+
+OBS: Fazer os testes antes de terminar o sistema
+
+✓ Configuração Inicial:
+  [OK] Configurar o projeto com as ferramentas necessárias
+  [OK] Testar o servidor para ver se está funcionando e no ar
+  [OK] Criar a estrutura de projeto (pastas)
+  [OK] Adicionar o arquivo Router e configurações
+  [OK] Configurar o arquivo .env
+  [OK] Configurar o Swagger
+  [OK] Iniciar o Swagger no servidor
+  [OK] Adicionar teste para o Swagger
+  [OK] Verificar o funcionamento do Swagger no navegador
+  [OK] Parte de configuração e instalação de bibliotecas terminada
+
+✓ Models e Repository:
+  [OK] Criar os models (interface Usuario)
+  [OK] Criar um repository InMemory para guardar os dados
+  [OK] Criar os testes do InMemoryRepository.ts unitário para testar funções
+  [OK] Criar teste para verificar se o método buscar usuário por email está definido
+  [OK] Refatorar a função de buscar usuário por email no InMemoryRepository
+  [OK] Criar constructor para realizar a refatoração
+  [OK] Implementar método getByEmail completo no InMemoryUsuarioRepository
+  [OK] Usuário com email adicionado, teste de função pronta
+  [OK] Testes unitários: classe definida, método definido, email não encontrado, email encontrado
+
+✓ Services (Regras de Negócio):
+  [OK] Criar AuthService para autenticação
+  [OK] Fazer arquivo de regra de negócio e arquivo de teste
+  [OK] Implementar método execute para validar email e senha
+  [OK] Integrar AuthService com InMemoryUsuarioRepository
+  [OK] Teste de erro para email que não existe
+  [OK] Configurar arquivo do repository no service AuthService para verificar se usuário não existe
+
+  ⚠ Não salva senha no banco de dados sem criptografia, vamos usar o bcripty para isso
+
+☐ Próximos Passos:
+  [ ] Fazer o Controller
+  [ ] Implementar validação de senha no AuthService
+  [ ] Criar testes completos para AuthService
+  [ ] Implementar injeção de dependência no AuthService
+  [ ] Criar rotas de autenticação
+  [ ] Implementar sistema de tokens
+  [ ] Integrar envio de email
+
+
+===============================================
+         PROBLEMA PENDENTE - UUID
+===============================================
+
+⚠ PROBLEMA:
+  Jest não consegue processar a biblioteca uuid (módulos ES6)
+
+⚠ SOLUÇÃO TEMPORÁRIA:
+  • Import comentado: // import { v4 as uuidv4} from 'uuid';
+  • ID fixo sendo usado: '52bc5388-6d51-405e-b905-7a49c2352084'
+
+⚠ OPÇÕES TESTADAS:
+  ✗ transformIgnorePatterns - não funcionou
+
+⚠ PRÓXIMAS TENTATIVAS:
+  • Configurar extensionsToTreatAsEsm
+  • Configurar globals ts-jest
+  • Criar __mocks__/uuid.js
+  • Testar versão CommonJS do uuid
+
+===============================================
+
+===============================================
+         IMPLEMENTAÇÃO AUTHSERVICE - CONCLUÍDA
+===============================================
+
+✓ AuthService Implementado:
+  [OK] Método execute criado para validar email e senha
+  [OK] Validação de usuário não encontrado
+  [OK] Validação de senha incorreta
+  [OK] Função assíncrona preparada para envio de email
+  [OK] Tratamento de erros com mensagens padronizadas
+
+✓ Testes AuthService:
+  [OK] Teste de classe definida
+  [OK] Teste de método execute definido
+  [OK] Teste de email não encontrado
+  [OK] Teste de senha incorreta
+  [OK] Todos os testes passando
+
+⚠ PROBLEMA RESOLVIDO - Falha nos Testes:
+  • CAUSA: Inconsistência nas mensagens de erro entre código e testes
+  • DIFERENÇAS ENCONTRADAS:
+    - Maiúscula vs minúscula: "E-mail" vs "e-mail"
+    - Espaço extra: "e /ou" vs "e/ou"
+    - Pontuação: "inválidos!" vs "inválidos"
+  • SOLUÇÃO: Padronização da mensagem para "e-mail e/ou senha inválidos"
+  • LIÇÃO: Jest compara strings EXATAMENTE - qualquer diferença causa falha
+
+✓ Status Atual:
+  • AuthService 100% funcional
+  • Testes unitários passando
+  • Validações de segurança implementadas
+  • Pronto para próxima etapa: Controller
+
+===============================================
+
+hash: $2b$12$K4DKPzO9bGOnHZR7H9rf5OCcDOIe6WuFw6kr0CnZQEagNoVXSyLNC
+===============================================
+    IMPLEMENTAÇÃO BCRYPT E VALIDAÇÃO DE SENHA
+===============================================
+
+✓ Bcrypt Implementado:
+  [OK] Biblioteca bcrypt instalada para criptografia de senhas
+  [OK] Hash bcrypt gerado para senha '12345678'
+  [OK] Método bcrypt.compare implementado no AuthService
+  [OK] Validação segura de senhas funcionando
+
+✓ Novo Teste Adicionado:
+  [OK] Teste: "Caso as credenciais estiverem certas devo retornar um json com {status:'sendCode'}"
+  [OK] Verifica se AuthService retorna {status: 'sendCode'} quando login é válido
+  [OK] Simula o primeiro passo do 2FA (validação de credenciais)
+  [OK] Prepara para o segundo passo (envio de código por email)
+
+✓ Função Helper Criada:
+  COMANDO: node -e "const bcrypt = require('bcrypt'); console.log(bcrypt.hashSync('12345678', 12));"
+  
+  MOTIVO DA CRIAÇÃO:
+  • Gerar hash bcrypt correto para a senha de teste
+  • Garantir que o hash no repositório corresponda à senha '12345678'
+  • Evitar falhas de autenticação por incompatibilidade de hash
+  • Facilitar geração de novos hashes para testes futuros
+
+⚠ PROBLEMA RESOLVIDO - Hash Bcrypt Incorreto:
+  • ERRO: Hash no repositório não correspondia à senha '12345678'
+  • CAUSA PROVÁVEL: Hash copiado com senha diferente
+  • SINTOMA: bcrypt.compare sempre retornava false
+  • SOLUÇÃO: Gerado novo hash correto para a senha de teste
+  • HASH ANTIGO: $2b$12$K4DKPzO9bGOnHZR7H9rf5OCcDOIe6WuFw6kr0CnZQEagNoVXSyLNC
+  • HASH CORRETO: $2b$12$bvqACzQpRGyRpDn0QiRCr.45IbALbLWw.x/cDOGM6J2Z3JHJJYuX2
+  • LIÇÃO: Sempre documentar qual senha corresponde a cada hash nos dados de teste
+
+✓ Status Atual:
+  • AuthService com bcrypt 100% funcional
+  • Todos os testes passando (credenciais inválidas e válidas)
+  • Sistema preparado para implementar envio de código 2FA
+  • Pronto para próxima etapa: Controller e rotas
+
+===============================================
+===============================================
+        NOVOS ARQUIVOS IMPLEMENTADOS
+===============================================
+
+✓ Pasta coverage/ (Gerada automaticamente):
+  • Relatórios de cobertura de testes em HTML
+  • Mostra quais linhas de código foram testadas
+  • Acessível via coverage/lcov-report/index.html
+  • Gerada pelo comando: npx jest --coverage
+
+✓ Helpers - Funções Auxiliares:
+  [OK] AuthHelper.ts - Geração de códigos de verificação
+    • Função: gerarCodigo()
+    • Gera códigos aleatórios de 6 dígitos (100.000 - 999.999)
+    • Usado para criar tokens de 2FA
+    • Retorna string com o código gerado
+
+  [OK] SendMailNodeMailer.ts - Envio de emails
+    • Função: SendEmailNodeMailer()
+    • Configura transporter do Nodemailer
+    • Recebe parâmetros SMTP e dados do email
+    • Trata erros de envio com mensagem genérica
+    • Retorna informações do email enviado
+
+  [OK] AuthHelper.test.ts - Testes do gerador de códigos
+  [OK] SendEmailNodeMailer.test.ts - Testes do envio de email
+
+✓ MailService - Serviço de Email:
+  [OK] MailService.ts - Classe principal para envio de emails
+    • Carrega configurações SMTP do .env no constructor
+    • Método execute() para enviar emails
+    • Validação de parâmetros obrigatórios
+    • Integração com helper SendEmailNodeMailer
+    • Tratamento de erros padronizado
+
+  [OK] MailService.test.ts - Testes do serviço de email
+
+✓ Configuração SMTP Completa:
+  [OK] Arquivo .env configurado com Gmail
+    • SMTP_HOST: smtp.gmail.com
+    • SMTP_PORT: 587
+    • SMTP_USERNAME: alessandro14081993@gmail.com
+    • SMTP_PASSWORD: senha de app do Gmail gerada
+  [OK] Verificação em 2 etapas ativada no Gmail
+  [OK] Senha de app gerada e configurada
+
+✓ Arquivos de Configuração:
+  [OK] swaggerSchemas.ts - Schemas para documentação da API
+  [OK] tsconfig.json - Configuração do TypeScript
+
+✓ Status Atual:
+  • Sistema de envio de email 100% funcional
+  • Geração de códigos 2FA implementada
+  • Testes unitários para todos os componentes
+  • Configuração SMTP do Gmail operacional
+  • Pronto para integração completa do 2FA
+
+===============================================
