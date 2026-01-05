@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import dotenv from 'dotenv';
 import  jwt from 'jsonwebtoken';
 
 import MailService from './MailService';
@@ -6,6 +7,8 @@ import InMemoryUsuarioRepository from "./repositories/models/in-memory/InMemoryU
 
 
 import { gerarCodigo } from './helpers/AuthHelper';
+
+dotenv.config()
 
 const mailService = new MailService
 const inMemoryUsuarioRepository = new InMemoryUsuarioRepository(); // depois fazer injeção d depedencia
@@ -15,7 +18,7 @@ class AuthService {
         const dadosUsuario = inMemoryUsuarioRepository.getByEmail(email);
 
         if(!dadosUsuario){
-            throw new Error('e-mail e/ou senha inválidos');
+            throw new Error('E-mail e/ou senha inválidos');
         };
 
         const comparaDeSenha = await bcrypt.compare(senha, dadosUsuario.senha);
@@ -29,8 +32,8 @@ class AuthService {
 
         inMemoryUsuarioRepository.salvarToken(email, codigo);
 
-
-        await mailService.execute(
+        if(process.env.ENVIROMENT === 'production'){
+            await mailService.execute(
             'alessandro14081993@gmail.com',
              dadosUsuario.email, 'Seu código chegou',
             `<b> Olá, ${dadosUsuario.nome}!</b>
@@ -48,6 +51,7 @@ class AuthService {
             alessandro14081993@gmail.com
 
             ` );
+        };
 
 
         return {status: 'sendCode'};
